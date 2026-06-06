@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GlowTrack — 30-Day Glow-Up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --orange: #F97316;
+    --orange-light: #FFF7ED;
+    --orange-mid: #FFEDD5;
+    --bg: #FFFFFF;
+    --card: #F8F9FA;
+    --card2: #F3F4F6;
+    --text: #111827;
+    --text2: #6B7280;
+    --text3: #9CA3AF;
+    --border: #E5E7EB;
+    --radius: 16px;
+    --radius-sm: 12px;
+    --nav-h: 72px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04);
+    --shadow-md: 0 2px 8px rgba(0,0,0,0.08), 0 8px 24px rgba(0,0,0,0.06);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: #EAECF0;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    margin: 0 auto;
+    background: var(--bg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* SCREENS */
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.38s ease;
+    overflow: hidden;
+  }
+  .screen.hidden { transform: translateX(100%); opacity: 0; pointer-events: none; }
+  .screen.exit   { transform: translateX(-6%); opacity: 0; pointer-events: none; }
+  .screen.active { transform: translateX(0); opacity: 1; }
+
+  /* SCROLLABLE AREA */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* ── WELCOME ── */
+  #screen-welcome {
+    background: var(--bg);
+    justify-content: flex-end;
+  }
+  .welcome-visual {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 60%;
+    background: linear-gradient(160deg, #FFF7ED 0%, #FFEDD5 40%, #FED7AA 100%);
+    border-radius: 0 0 40px 40px;
+    overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .welcome-orb {
+    width: 200px; height: 200px;
+    background: radial-gradient(circle at 35% 35%, #FFF, #F97316 60%, #EA580C);
+    border-radius: 50%;
+    box-shadow: 0 20px 60px rgba(249,115,22,0.35);
+    animation: floatOrb 4s ease-in-out infinite;
+    position: relative;
+  }
+  .welcome-orb::after {
+    content: '✦';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    font-size: 64px;
+    color: white;
+    opacity: 0.9;
+  }
+  @keyframes floatOrb {
+    0%,100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-12px) scale(1.02); }
+  }
+  .welcome-sparkle {
+    position: absolute;
+    width: 8px; height: 8px;
+    background: var(--orange);
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: sparkle 3s ease-in-out infinite;
+  }
+  @keyframes sparkle { 0%,100%{opacity:0.2;transform:scale(1)} 50%{opacity:0.7;transform:scale(1.4)} }
+  .welcome-content {
+    position: relative;
+    z-index: 2;
+    padding: 32px 28px 40px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--orange-mid);
+    color: #C2410C;
+    font-size: 12px; font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 100px;
+    width: fit-content;
+  }
+  .welcome-content h1 {
+    font-size: 30px; font-weight: 800;
+    color: var(--text); line-height: 1.2;
+    letter-spacing: -0.5px;
+  }
+  .welcome-content h1 span { color: var(--orange); }
+  .welcome-content p {
+    font-size: 15px; color: var(--text2); line-height: 1.6;
+  }
+  .welcome-stats {
+    display: flex; gap: 12px; margin: 4px 0;
+  }
+  .stat-pill {
+    flex: 1;
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 12px;
+    display: flex; flex-direction: column; gap: 2px;
+  }
+  .stat-pill .num { font-size: 20px; font-weight: 800; color: var(--text); }
+  .stat-pill .lbl { font-size: 11px; color: var(--text3); font-weight: 500; }
+
+  /* ── BUTTONS ── */
+  .btn-primary {
+    background: var(--orange);
+    color: white;
+    border: none; outline: none; cursor: pointer;
+    border-radius: var(--radius-sm);
+    padding: 16px 24px;
+    font-family: inherit;
+    font-size: 15px; font-weight: 700;
+    width: 100%;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s;
+    box-shadow: 0 4px 16px rgba(249,115,22,0.3);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-primary:active { transform: scale(0.97); box-shadow: 0 2px 8px rgba(249,115,22,0.2); }
+  .btn-secondary {
+    background: var(--card2);
+    color: var(--text);
+    border: none; outline: none; cursor: pointer;
+    border-radius: var(--radius-sm);
+    padding: 14px 24px;
+    font-family: inherit;
+    font-size: 14px; font-weight: 600;
+    width: 100%;
+    transition: transform 0.15s, background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn-secondary:active { transform: scale(0.97); }
+
+  /* ── ONBOARDING ── */
+  .onboard-header {
+    padding: 56px 28px 24px;
+    display: flex; flex-direction: column; gap: 20px;
+  }
+  .step-dots {
+    display: flex; gap: 6px;
+  }
+  .step-dot {
+    height: 4px; border-radius: 2px;
+    background: var(--border);
+    transition: all 0.3s ease;
+  }
+  .step-dot.active { background: var(--orange); width: 24px !important; }
+  .step-dot.done { background: var(--orange); opacity: 0.4; }
+  .onboard-header h2 {
+    font-size: 26px; font-weight: 800; color: var(--text);
+    line-height: 1.25; letter-spacing: -0.3px;
+  }
+  .onboard-header p { font-size: 14px; color: var(--text2); }
+  .options-list {
+    padding: 0 28px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .option-card {
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 16px;
+    transition: all 0.18s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .option-card:active { transform: scale(0.98); }
+  .option-card.selected {
+    border-color: var(--orange);
+    background: var(--orange-light);
+  }
+  .option-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    background: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    flex-shrink: 0;
+    transition: background 0.18s;
+  }
+  .option-card.selected .option-icon { background: var(--orange-mid); }
+  .option-label {
+    flex: 1;
+  }
+  .option-label strong { font-size: 15px; font-weight: 700; color: var(--text); display: block; }
+  .option-label span { font-size: 12px; color: var(--text3); margin-top: 2px; display: block; }
+  .option-check {
+    width: 22px; height: 22px; border-radius: 50%;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.18s;
+    flex-shrink: 0;
+  }
+  .option-card.selected .option-check {
+    background: var(--orange); border-color: var(--orange);
+  }
+  .option-card.selected .option-check::after {
+    content: '';
+    width: 6px; height: 6px;
+    background: white;
+    border-radius: 50%;
+  }
+  .onboard-footer {
+    padding: 24px 28px 40px;
+    margin-top: auto;
+  }
+
+  /* Plan Ready Screen */
+  .plan-ready {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 40px 28px;
+    text-align: center; gap: 20px;
+  }
+  .plan-icon {
+    width: 100px; height: 100px;
+    background: linear-gradient(135deg, #FFEDD5, #FED7AA);
+    border-radius: 28px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 52px;
+    box-shadow: 0 8px 32px rgba(249,115,22,0.2);
+    animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .plan-ready h2 { font-size: 26px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+  .plan-ready p { font-size: 14px; color: var(--text2); line-height: 1.6; max-width: 260px; }
+  .plan-summary {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 20px;
+    width: 100%;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .plan-row {
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .plan-row .key { font-size: 13px; color: var(--text3); font-weight: 500; }
+  .plan-row .val { font-size: 13px; color: var(--text); font-weight: 700; }
+
+  /* ── MAIN APP ── */
+  #screen-main {
+    display: flex; flex-direction: column;
+  }
+  .main-content {
+    flex: 1; overflow-y: auto;
+    padding-bottom: calc(var(--nav-h) + 16px);
+    scrollbar-width: none;
+  }
+  .main-content::-webkit-scrollbar { display: none; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center;
+    z-index: 100;
+    padding: 0 8px;
+    padding-bottom: env(safe-area-inset-bottom, 0);
+  }
+  .nav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 4px; cursor: pointer;
+    padding: 8px 4px;
+    border-radius: 12px;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .nav-item:active { background: var(--card); }
+  .nav-icon {
+    width: 24px; height: 24px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    transition: transform 0.2s;
+  }
+  .nav-item.active .nav-icon { transform: scale(1.1); }
+  .nav-label {
+    font-size: 10px; font-weight: 600;
+    color: var(--text3);
+    transition: color 0.15s;
+  }
+  .nav-item.active .nav-label { color: var(--orange); }
+  .nav-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--orange);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .nav-item.active .nav-dot { opacity: 1; }
+
+  /* ── TABS ── */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── HOME TAB ── */
+  .home-header {
+    padding: 56px 24px 20px;
+    background: linear-gradient(160deg, #FFF7ED 0%, #FFFFFF 100%);
+  }
+  .home-header-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    margin-bottom: 20px;
+  }
+  .greeting { font-size: 13px; color: var(--text3); font-weight: 500; margin-bottom: 2px; }
+  .home-title { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+  .streak-badge {
+    background: var(--orange);
+    color: white;
+    border-radius: 12px;
+    padding: 8px 14px;
+    display: flex; flex-direction: column; align-items: center;
+    box-shadow: 0 4px 12px rgba(249,115,22,0.3);
+  }
+  .streak-badge .fire { font-size: 18px; line-height: 1; }
+  .streak-badge .days { font-size: 18px; font-weight: 800; line-height: 1; margin-top: 2px; }
+  .streak-badge .lbl { font-size: 9px; font-weight: 600; opacity: 0.85; margin-top: 1px; }
+
+  /* Progress Ring */
+  .progress-card {
+    margin: 0 24px 16px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex; align-items: center; gap: 24px;
+    box-shadow: var(--shadow);
+  }
+  .ring-wrap {
+    position: relative; flex-shrink: 0;
+    width: 80px; height: 80px;
+  }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--border); stroke-width: 6; }
+  .ring-fg { fill: none; stroke: var(--orange); stroke-width: 6; stroke-linecap: round; transition: stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1); }
+  .ring-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+  }
+  .ring-label .pct { font-size: 18px; font-weight: 800; color: var(--text); }
+  .ring-label .lbl { font-size: 9px; color: var(--text3); font-weight: 600; }
+  .progress-info h3 { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .progress-info p { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .progress-bar-wrap { margin-top: 10px; }
+  .prog-bar-track {
+    height: 6px; background: var(--border); border-radius: 3px; overflow: hidden;
+  }
+  .prog-bar-fill {
+    height: 100%; background: var(--orange); border-radius: 3px;
+    transition: width 1s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  /* CTA Card */
+  .cta-card {
+    margin: 0 24px 16px;
+    background: var(--orange);
+    border-radius: var(--radius);
+    padding: 24px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 6px 20px rgba(249,115,22,0.3);
+    transition: transform 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .cta-card:active { transform: scale(0.98); }
+  .cta-text h3 { font-size: 16px; font-weight: 700; color: white; margin-bottom: 4px; }
+  .cta-text p { font-size: 12px; color: rgba(255,255,255,0.8); }
+  .cta-arrow {
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+
+  /* Weekly Grid */
+  .section { margin: 0 24px 20px; }
+  .section-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px;
+  }
+  .section-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .section-link { font-size: 12px; color: var(--orange); font-weight: 600; cursor: pointer; }
+  .week-grid {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+  }
+  .day-cell {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2px;
+    background: var(--card2);
+    transition: all 0.15s;
+  }
+  .day-cell.done { background: var(--orange-mid); }
+  .day-cell.today { background: var(--orange); box-shadow: 0 2px 8px rgba(249,115,22,0.25); }
+  .day-cell .d-num { font-size: 11px; font-weight: 700; color: var(--text3); }
+  .day-cell.done .d-num { color: #C2410C; }
+  .day-cell.today .d-num { color: white; }
+  .day-cell .d-icon { font-size: 13px; }
+
+  /* Tips */
+  .tips-scroll {
+    display: flex; gap: 12px;
+    overflow-x: auto; padding: 0 24px 4px;
+    scrollbar-width: none;
+  }
+  .tips-scroll::-webkit-scrollbar { display: none; }
+  .tip-card {
+    flex-shrink: 0; width: 200px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .tip-card .tip-icon { font-size: 28px; margin-bottom: 8px; }
+  .tip-card h4 { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .tip-card p { font-size: 11px; color: var(--text2); line-height: 1.5; }
+
+  /* ── UPLOAD TAB ── */
+  .upload-header {
+    padding: 56px 24px 24px;
+  }
+  .upload-header h2 { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+  .upload-header p { font-size: 13px; color: var(--text2); margin-top: 4px; }
+  .date-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--orange-mid);
+    color: #C2410C;
+    font-size: 12px; font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 100px;
+    margin-top: 12px;
+  }
+  .upload-zone {
+    margin: 0 24px 20px;
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 48px 24px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px; cursor: pointer;
+    transition: all 0.2s;
+    background: var(--card);
+    text-align: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .upload-zone.has-photo {
+    border-style: solid; border-color: var(--orange);
+    background: var(--orange-light); padding: 0;
+    height: 280px; overflow: hidden;
+  }
+  .upload-zone:active { transform: scale(0.99); }
+  .upload-zone .uz-icon { font-size: 44px; }
+  .upload-zone h3 { font-size: 15px; font-weight: 700; color: var(--text); }
+  .upload-zone p { font-size: 12px; color: var(--text3); }
+  #photo-preview {
+    width: 100%; height: 100%; object-fit: cover; border-radius: 14px;
+  }
+  .upload-tips-card {
+    margin: 0 24px 16px;
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .tip-row { display: flex; align-items: center; gap: 12px; }
+  .tip-row .ti { font-size: 18px; width: 32px; text-align: center; flex-shrink: 0; }
+  .tip-row p { font-size: 12px; color: var(--text2); line-height: 1.4; }
+  .upload-section-pad { padding: 0 24px 24px; }
+  #hidden-file { display: none; }
+
+  /* ── PROGRESS TAB ── */
+  .progress-header {
+    padding: 56px 24px 24px;
+    background: linear-gradient(160deg, #FFF7ED 0%, #FFFFFF 60%);
+  }
+  .progress-header h2 { font-size: 22px; font-weight: 800; color: var(--text); letter-spacing: -0.3px; }
+  .progress-header p { font-size: 13px; color: var(--text2); margin-top: 4px; }
+
+  /* Before/After */
+  .ba-card {
+    margin: 0 24px 20px;
+    background: var(--card);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .ba-header { padding: 16px 20px 12px; display: flex; justify-content: space-between; align-items: center; }
+  .ba-header h3 { font-size: 14px; font-weight: 700; color: var(--text); }
+  .ba-label { font-size: 11px; color: var(--text3); font-weight: 500; }
+  .ba-images {
+    display: flex; gap: 2px;
+    margin: 0 12px 12px;
+  }
+  .ba-slot {
+    flex: 1; aspect-ratio: 3/4;
+    background: var(--card2); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+  }
+  .ba-slot .placeholder { font-size: 32px; opacity: 0.4; }
+  .ba-slot img { width: 100%; height: 100%; object-fit: cover; }
+  .ba-tag {
+    position: absolute; bottom: 8px; left: 8px;
+    background: rgba(0,0,0,0.55); color: white;
+    font-size: 10px; font-weight: 600;
+    padding: 3px 8px; border-radius: 100px;
+    backdrop-filter: blur(4px);
+  }
+
+  /* Stats Row */
+  .stats-row {
+    margin: 0 24px 20px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    padding: 18px;
+    display: flex; flex-direction: column; gap: 4px;
+    box-shadow: var(--shadow);
+  }
+  .stat-card .icon { font-size: 22px; margin-bottom: 6px; }
+  .stat-card .val { font-size: 24px; font-weight: 800; color: var(--text); letter-spacing: -0.5px; }
+  .stat-card .key { font-size: 11px; color: var(--text3); font-weight: 500; }
+  .stat-card.orange { background: var(--orange); }
+  .stat-card.orange .val { color: white; }
+  .stat-card.orange .key { color: rgba(255,255,255,0.8); }
+
+  /* Timeline */
+  .timeline-grid {
+    margin: 0 24px 24px;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+  }
+  .tl-item {
+    display: flex; flex-direction: column; gap: 4px; align-items: center;
+  }
+  .tl-photo {
+    width: 100%; aspect-ratio: 1;
+    background: var(--card2); border-radius: 10px;
+    overflow: hidden; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tl-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .tl-photo .empty { font-size: 18px; opacity: 0.3; }
+  .tl-photo .tl-done {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(249,115,22,0.5), transparent);
+    display: flex; align-items: flex-end; justify-content: flex-end;
+    padding: 3px;
+  }
+  .tl-day { font-size: 10px; color: var(--text3); font-weight: 600; }
+
+  /* ── PROFILE TAB ── */
+  .profile-header {
+    padding: 56px 24px 24px;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center; gap: 12px;
+    background: linear-gradient(160deg, #FFF7ED 0%, #FFFFFF 60%);
+  }
+  .avatar {
+    width: 84px; height: 84px;
+    border-radius: 28px;
+    background: linear-gradient(135deg, #FFEDD5, #FED7AA);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    box-shadow: 0 4px 16px rgba(249,115,22,0.2);
+  }
+  .profile-name { font-size: 20px; font-weight: 800; color: var(--text); }
+  .profile-sub { font-size: 13px; color: var(--text2); }
+  .profile-badge {
+    background: var(--orange-mid); color: #C2410C;
+    font-size: 11px; font-weight: 600;
+    padding: 5px 12px; border-radius: 100px;
+  }
+
+  .profile-stats {
+    margin: 0 24px 20px;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+  }
+  .pstat {
+    background: var(--card);
+    border-radius: var(--radius-sm); padding: 16px 12px;
+    text-align: center; box-shadow: var(--shadow);
+  }
+  .pstat .pval { font-size: 22px; font-weight: 800; color: var(--text); }
+  .pstat .pkey { font-size: 10px; color: var(--text3); font-weight: 500; margin-top: 2px; }
+
+  .profile-section { margin: 0 24px 16px; }
+  .profile-row {
+    background: var(--card);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .profile-item {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .profile-item:last-child { border-bottom: none; }
+  .profile-item:active { background: var(--card2); }
+  .profile-item .pi-icon { font-size: 20px; width: 28px; text-align: center; }
+  .profile-item .pi-label { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); }
+  .profile-item .pi-val { font-size: 13px; color: var(--text3); }
+  .profile-item .pi-arrow { font-size: 16px; color: var(--text3); }
+
+  .reset-btn {
+    margin: 0 24px 40px;
+    background: #FEF2F2;
+    color: #EF4444;
+    border: none; outline: none; cursor: pointer;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    font-family: inherit; font-size: 14px; font-weight: 600;
+    width: calc(100% - 48px);
+    transition: all 0.15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .reset-btn:active { transform: scale(0.98); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: calc(var(--nav-h) + 16px);
+    left: 50%; transform: translateX(-50%) translateY(12px);
+    background: #111827; color: white;
+    font-size: 13px; font-weight: 600;
+    padding: 12px 20px; border-radius: 100px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    white-space: nowrap;
+    opacity: 0;
+    transition: all 0.3s ease;
+    z-index: 999;
+    pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Confetti dot */
+  .confetti-dot {
+    position: fixed;
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confettiFall 0.9s ease-in forwards;
+  }
+  @keyframes confettiFall {
+    0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(160px) rotate(720deg); }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ── WELCOME ── -->
+  <div class="screen active" id="screen-welcome">
+    <div class="welcome-visual">
+      <div class="welcome-orb"></div>
+      <div class="welcome-sparkle" style="top:20%;left:15%;width:12px;height:12px;animation-delay:.5s"></div>
+      <div class="welcome-sparkle" style="top:30%;right:20%;width:6px;height:6px;animation-delay:1s"></div>
+      <div class="welcome-sparkle" style="bottom:25%;left:25%;width:10px;height:10px;animation-delay:1.5s"></div>
+      <div class="welcome-sparkle" style="bottom:15%;right:15%;width:8px;height:8px;animation-delay:.8s"></div>
+    </div>
+    <div class="welcome-content">
+      <div class="badge">✦ Built for Gen Z India 🇮🇳</div>
+      <h1>Start Your<br><span>30-Day</span> Glow-Up</h1>
+      <p>Track your transformation day by day. Look better, feel better, live better.</p>
+      <div class="welcome-stats">
+        <div class="stat-pill"><span class="num">30</span><span class="lbl">Day Challenge</span></div>
+        <div class="stat-pill"><span class="num">∞</span><span class="lbl">Possibilities</span></div>
+        <div class="stat-pill"><span class="num">1</span><span class="lbl">Goal at a time</span></div>
+      </div>
+      <button class="btn-primary" onclick="goToOnboard()" style="margin-top:4px">Get Started →</button>
+    </div>
+  </div>
+
+  <!-- ── ONBOARDING ── -->
+  <div class="screen hidden" id="screen-onboard">
+    <div class="onboard-header">
+      <div class="step-dots" id="step-dots"></div>
+      <div id="onboard-q-title"></div>
+    </div>
+    <div class="options-list" id="onboard-options"></div>
+    <div class="onboard-footer">
+      <button class="btn-primary" id="onboard-next-btn" onclick="nextOnboardStep()" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- ── PLAN READY ── -->
+  <div class="screen hidden" id="screen-plan">
+    <div class="plan-ready">
+      <div class="plan-icon">🚀</div>
+      <h2>Your Glow-Up Plan<br>is Ready!</h2>
+      <p>We've built a personalised plan just for you. Your journey starts today.</p>
+      <div class="plan-summary" id="plan-summary"></div>
+      <button class="btn-primary" onclick="startTracking()" style="margin-top:8px">Start Tracking 🔥</button>
+    </div>
+  </div>
+
+  <!-- ── MAIN APP ── -->
+  <div class="screen hidden" id="screen-main">
+    <div class="main-content" id="main-content">
+
+      <!-- HOME -->
+      <div class="tab-content active" id="tab-home">
+        <div class="home-header">
+          <div class="home-header-top">
+            <div>
+              <div class="greeting" id="home-greeting">Good morning ☀️</div>
+              <div class="home-title">Keep going!</div>
+            </div>
+            <div class="streak-badge">
+              <div class="fire">🔥</div>
+              <div class="days" id="streak-num">0</div>
+              <div class="lbl">Streak</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="progress-card">
+          <div class="ring-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle class="ring-bg" cx="40" cy="40" r="34"/>
+              <circle class="ring-fg" id="ring-fg" cx="40" cy="40" r="34"
+                stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+            </svg>
+            <div class="ring-label">
+              <span class="pct" id="ring-pct">0%</span>
+              <span class="lbl">Done</span>
+            </div>
+          </div>
+          <div class="progress-info">
+            <h3 id="prog-day-text">Day 0 of 30</h3>
+            <p id="prog-sub-text">Start your journey today — every day counts.</p>
+            <div class="progress-bar-wrap">
+              <div class="prog-bar-track"><div class="prog-bar-fill" id="prog-bar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cta-card" onclick="switchTab('upload')">
+          <div class="cta-text">
+            <h3>📸 Add Today's Photo</h3>
+            <p>Keep your streak alive 🔥</p>
+          </div>
+          <div class="cta-arrow">→</div>
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <span class="section-title">This Week</span>
+            <span class="section-link" onclick="switchTab('progress')">See all →</span>
+          </div>
+          <div class="week-grid" id="week-grid"></div>
+        </div>
+
+        <div class="section">
+          <div class="section-header">
+            <span class="section-title">Daily Tips</span>
+          </div>
+        </div>
+        <div class="tips-scroll">
+          <div class="tip-card"><div class="tip-icon">💧</div><h4>Hydrate First</h4><p>Drink 2 glasses of water before checking your phone every morning.</p></div>
+          <div class="tip-card"><div class="tip-icon">🌅</div><h4>Morning Sunlight</h4><p>10 mins of morning sun sets your circadian rhythm and boosts mood.</p></div>
+          <div class="tip-card"><div class="tip-icon">🧴</div><h4>Skincare Basics</h4><p>Cleanser, moisturizer, SPF. Three steps. Non-negotiable, daily.</p></div>
+          <div class="tip-card"><div class="tip-icon">😴</div><h4>Sleep at 11</h4><p>Your skin repairs between 10 PM–2 AM. Prioritise sleep for real glow.</p></div>
+          <div class="tip-card"><div class="tip-icon">🥗</div><h4>Eat the Rainbow</h4><p>Colorful vegetables = antioxidants = clear skin and more energy.</p></div>
+        </div>
+        <div style="height:20px"></div>
+      </div>
+
+      <!-- UPLOAD -->
+      <div class="tab-content" id="tab-upload">
+        <div class="upload-header">
+          <h2>Today's Photo</h2>
+          <p>Document your transformation, one day at a time.</p>
+          <div class="date-chip">📅 <span id="upload-date"></span></div>
+        </div>
+
+        <div class="upload-zone" id="upload-zone" onclick="triggerUpload()">
+          <div class="uz-icon">📸</div>
+          <h3>Upload Today's Photo</h3>
+          <p>Tap to choose from camera roll</p>
+        </div>
+        <input type="file" id="hidden-file" accept="image/*" onchange="handleFileChange(event)">
+
+        <div class="upload-tips-card">
+          <div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px">📌 Photo Tips</div>
+          <div class="tip-row"><div class="ti">💡</div><p>Same lighting every day for accurate comparison</p></div>
+          <div class="tip-row"><div class="ti">📐</div><p>Same angle, same distance from mirror</p></div>
+          <div class="tip-row"><div class="ti">🕗</div><p>Morning photos show truest skin condition</p></div>
+        </div>
+
+        <div class="upload-section-pad">
+          <button class="btn-primary" id="save-btn" onclick="savePhoto()" disabled>Save Today's Entry ✓</button>
+        </div>
+      </div>
+
+      <!-- PROGRESS -->
+      <div class="tab-content" id="tab-progress">
+        <div class="progress-header">
+          <h2>Your Progress</h2>
+          <p>See how far you've come.</p>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-card orange">
+            <div class="icon">🔥</div>
+            <div class="val" id="ps-streak">0</div>
+            <div class="key">Day Streak</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon">📸</div>
+            <div class="val" id="ps-photos">0</div>
+            <div class="key">Photos Taken</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon">📅</div>
+            <div class="val" id="ps-days">0</div>
+            <div class="key">Days Elapsed</div>
+          </div>
+          <div class="stat-card">
+            <div class="icon">💯</div>
+            <div class="val" id="ps-pct">0%</div>
+            <div class="key">Complete</div>
+          </div>
+        </div>
+
+        <div class="ba-card">
+          <div class="ba-header">
+            <h3>Before vs After</h3>
+            <span class="ba-label">Your transformation</span>
+          </div>
+          <div class="ba-images">
+            <div class="ba-slot" id="ba-before">
+              <div class="placeholder">🌱</div>
+              <div class="ba-tag">Day 1</div>
+            </div>
+            <div class="ba-slot" id="ba-after">
+              <div class="placeholder">⭐</div>
+              <div class="ba-tag" id="ba-after-tag">Latest</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-header"><span class="section-title">Photo Timeline</span></div>
+          <div class="timeline-grid" id="timeline-grid"></div>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div class="tab-content" id="tab-profile">
+        <div class="profile-header">
+          <div class="avatar">🌟</div>
+          <div class="profile-name" id="profile-name">Glow Seeker</div>
+          <div class="profile-sub" id="profile-goal-text">30-Day Challenge</div>
+          <div class="profile-badge" id="profile-badge">🔥 On Fire</div>
+        </div>
+
+        <div class="profile-stats">
+          <div class="pstat"><div class="pval" id="pf-days">0</div><div class="pkey">Days Done</div></div>
+          <div class="pstat"><div class="pval" id="pf-streak">0</div><div class="pkey">Streak</div></div>
+          <div class="pstat"><div class="pval" id="pf-photos">0</div><div class="pkey">Photos</div></div>
+        </div>
+
+        <div class="profile-section">
+          <div class="section-title" style="margin-bottom:10px">Challenge Info</div>
+          <div class="profile-row">
+            <div class="profile-item"><div class="pi-icon">🎯</div><div class="pi-label">Main Goal</div><div class="pi-val" id="pf-goal">—</div></div>
+            <div class="profile-item"><div class="pi-icon">📅</div><div class="pi-label">Start Date</div><div class="pi-val" id="pf-start">—</div></div>
+            <div class="profile-item"><div class="pi-icon">⏳</div><div class="pi-label">Duration</div><div class="pi-val" id="pf-duration">30 days</div></div>
+            <div class="profile-item"><div class="pi-icon">⚡</div><div class="pi-label">Level</div><div class="pi-val" id="pf-level">—</div></div>
+          </div>
+        </div>
+
+        <div class="profile-section">
+          <div class="section-title" style="margin-bottom:10px">App</div>
+          <div class="profile-row">
+            <div class="profile-item"><div class="pi-icon">🔔</div><div class="pi-label">Reminders</div><div class="pi-val">Daily 9AM</div><div class="pi-arrow">›</div></div>
+            <div class="profile-item"><div class="pi-icon">📊</div><div class="pi-label">Export Progress</div><div class="pi-val"></div><div class="pi-arrow">›</div></div>
+            <div class="profile-item"><div class="pi-icon">❓</div><div class="pi-label">About GlowTrack</div><div class="pi-val">v1.0</div><div class="pi-arrow">›</div></div>
+          </div>
+        </div>
+
+        <button class="reset-btn" onclick="resetApp()">Reset Challenge</button>
+      </div>
+
+    </div>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+      <div class="nav-item active" id="nav-home" onclick="switchTab('home')">
+        <div class="nav-icon">🏠</div>
+        <div class="nav-label">Home</div>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" id="nav-upload" onclick="switchTab('upload')">
+        <div class="nav-icon">📸</div>
+        <div class="nav-label">Upload</div>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" id="nav-progress" onclick="switchTab('progress')">
+        <div class="nav-icon">📈</div>
+        <div class="nav-label">Progress</div>
+        <div class="nav-dot"></div>
+      </div>
+      <div class="nav-item" id="nav-profile" onclick="switchTab('profile')">
+        <div class="nav-icon">👤</div>
+        <div class="nav-label">Profile</div>
+        <div class="nav-dot"></div>
+      </div>
+    </nav>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ── STATE ──────────────────────────────────────────────────────────
+let state = {
+  goal: null, duration: null, level: null,
+  startDate: null, streak: 0, photos: {},
+  currentStep: 0
+};
+
+function save() { localStorage.setItem('gt_state', JSON.stringify(state)); }
+function load() {
+  const s = localStorage.getItem('gt_state');
+  if (s) state = JSON.parse(s);
+}
+
+// ── ONBOARDING DATA ──────────────────────────────────────────────
+const steps = [
+  {
+    q: "What is your\nmain goal?",
+    sub: "We'll tailor your plan around it.",
+    key: 'goal',
+    opts: [
+      { icon: '✨', label: 'Glow-Up', sub: 'Looks, skin & face care', val: 'Glow-Up' },
+      { icon: '💪', label: 'Fitness', sub: 'Body transformation', val: 'Fitness' },
+      { icon: '😎', label: 'Confidence', sub: 'Own your presence', val: 'Confidence' },
+      { icon: '🧠', label: 'Discipline', sub: 'Build powerful habits', val: 'Discipline' },
+    ]
+  },
+  {
+    q: "How long can\nyou commit?",
+    sub: "Honest commitment = real results.",
+    key: 'duration',
+    opts: [
+      { icon: '⚡', label: '7 Days', sub: 'Quick kickstart', val: '7' },
+      { icon: '🌟', label: '14 Days', sub: 'Build momentum', val: '14' },
+      { icon: '🚀', label: '30 Days', sub: 'Full transformation', val: '30' },
+    ]
+  },
+  {
+    q: "Your current\nlevel?",
+    sub: "No judgement — just honest.",
+    key: 'level',
+    opts: [
+      { icon: '🌱', label: 'Beginner', sub: 'Starting fresh', val: 'Beginner' },
+      { icon: '📈', label: 'Intermediate', sub: 'Some habits in place', val: 'Intermediate' },
+      { icon: '🔥', label: 'Serious', sub: 'Ready to go all in', val: 'Serious' },
+    ]
+  }
+];
+
+// ── SCREEN TRANSITIONS ───────────────────────────────────────────
+function showScreen(fromId, toId) {
+  const from = document.getElementById(fromId);
+  const to   = document.getElementById(toId);
+  from.classList.remove('active');
+  from.classList.add('exit');
+  to.classList.remove('hidden');
+  to.classList.add('active');
+  setTimeout(() => { from.classList.add('hidden'); from.classList.remove('exit'); }, 380);
+}
+
+// ── WELCOME → ONBOARD ────────────────────────────────────────────
+function goToOnboard() {
+  state.currentStep = 0;
+  renderOnboardStep();
+  showScreen('screen-welcome', 'screen-onboard');
+}
+
+function renderOnboardStep() {
+  const step = steps[state.currentStep];
+  // Dots
+  const dots = document.getElementById('step-dots');
+  dots.innerHTML = steps.map((_, i) => {
+    let cls = 'step-dot';
+    if (i === state.currentStep) cls += ' active';
+    else if (i < state.currentStep) cls += ' done';
+    const w = i === state.currentStep ? 24 : 8;
+    return `<div class="${cls}" style="width:${w}px"></div>`;
+  }).join('');
+
+  // Title
+  document.getElementById('onboard-q-title').innerHTML =
+    `<h2>${step.q.replace('\n','<br>')}</h2><p style="margin-top:6px">${step.sub}</p>`;
+
+  // Options
+  const list = document.getElementById('onboard-options');
+  list.innerHTML = step.opts.map((o, i) => `
+    <div class="option-card" id="opt-${i}" onclick="selectOption(${i}, '${o.val}', '${step.key}')">
+      <div class="option-icon">${o.icon}</div>
+      <div class="option-label">
+        <strong>${o.label}</strong>
+        <span>${o.sub}</span>
+      </div>
+      <div class="option-check"></div>
+    </div>
+  `).join('');
+
+  const btn = document.getElementById('onboard-next-btn');
+  btn.disabled = true;
+  btn.textContent = 'Continue';
+}
+
+function selectOption(idx, val, key) {
+  document.querySelectorAll('.option-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('opt-'+idx).classList.add('selected');
+  state[key] = val;
+  document.getElementById('onboard-next-btn').disabled = false;
+}
+
+function nextOnboardStep() {
+  if (state.currentStep < steps.length - 1) {
+    state.currentStep++;
+    renderOnboardStep();
+  } else {
+    showPlanReady();
+  }
+}
+
+// ── PLAN READY ───────────────────────────────────────────────────
+function showPlanReady() {
+  const durLabel = state.duration === '30' ? '30-Day Full Challenge' :
+                   state.duration === '14' ? '14-Day Sprint' : '7-Day Kickstart';
+  document.getElementById('plan-summary').innerHTML = `
+    <div class="plan-row"><span class="key">🎯 Goal</span><span class="val">${state.goal}</span></div>
+    <div class="plan-row"><span class="key">⏳ Duration</span><span class="val">${durLabel}</span></div>
+    <div class="plan-row"><span class="key">⚡ Level</span><span class="val">${state.level}</span></div>
+    <div class="plan-row"><span class="key">📅 Starting</span><span class="val">Today</span></div>
+  `;
+  showScreen('screen-onboard', 'screen-plan');
+}
+
+// ── START TRACKING ───────────────────────────────────────────────
+function startTracking() {
+  state.startDate = new Date().toDateString();
+  state.streak = 0;
+  state.photos = {};
+  save();
+  showScreen('screen-plan', 'screen-main');
+  updateDashboard();
+  launchConfetti();
+}
+
+// ── MAIN APP ─────────────────────────────────────────────────────
+function switchTab(name) {
+  ['home','upload','progress','profile'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t === name);
+    document.getElementById('nav-'+t).classList.toggle('active', t === name);
+  });
+  document.getElementById('main-content').scrollTop = 0;
+  if (name === 'upload') renderUploadTab();
+  if (name === 'progress') renderProgressTab();
+  if (name === 'profile') renderProfileTab();
+}
+
+function getDaysElapsed() {
+  if (!state.startDate) return 0;
+  const start = new Date(state.startDate);
+  const now = new Date();
+  return Math.floor((now - start) / 86400000);
+}
+
+function getTotalDays() { return parseInt(state.duration || 30); }
+
+function updateDashboard() {
+  const elapsed = getDaysElapsed();
+  const total = getTotalDays();
+  const pct = Math.min(Math.round((elapsed / total) * 100), 100);
+  const photoCount = Object.keys(state.photos).length;
+
+  // Greeting
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning ☀️' : h < 17 ? 'Good afternoon 🌤' : 'Good evening 🌙';
+  document.getElementById('home-greeting').textContent = greet;
+
+  // Streak
+  document.getElementById('streak-num').textContent = state.streak;
+
+  // Ring
+  const circ = 213.6;
+  const offset = circ - (circ * pct / 100);
+  document.getElementById('ring-fg').style.strokeDashoffset = offset;
+  document.getElementById('ring-pct').textContent = pct + '%';
+
+  // Progress text
+  document.getElementById('prog-day-text').textContent = `Day ${elapsed} of ${total}`;
+  document.getElementById('prog-sub-text').textContent =
+    elapsed === 0 ? 'Start your journey today — every day counts.' :
+    elapsed >= total ? '🎉 Challenge complete! You did it!' :
+    `${total - elapsed} days left. You've got this!`;
+  document.getElementById('prog-bar').style.width = pct + '%';
+
+  // Week grid
+  buildWeekGrid();
+}
+
+function buildWeekGrid() {
+  const grid = document.getElementById('week-grid');
+  const today = new Date();
+  grid.innerHTML = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const key = d.toDateString();
+    const isToday = i === 0;
+    const hasDone = !!state.photos[key];
+    const dayName = d.toLocaleDateString('en-IN', {weekday:'short'}).slice(0,2);
+    const dayNum = d.getDate();
+    let cls = 'day-cell';
+    if (isToday) cls += ' today';
+    else if (hasDone) cls += ' done';
+    grid.innerHTML += `
+      <div class="${cls}">
+        <div class="d-num">${dayNum}</div>
+        <div class="d-icon">${hasDone ? '✓' : isToday ? '•' : ''}</div>
+      </div>`;
+  }
+}
+
+// ── UPLOAD TAB ───────────────────────────────────────────────────
+let pendingPhotoData = null;
+
+function renderUploadTab() {
+  const now = new Date();
+  document.getElementById('upload-date').textContent =
+    now.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long'});
+
+  const todayKey = now.toDateString();
+  const existing = state.photos[todayKey];
+  const zone = document.getElementById('upload-zone');
+  const btn = document.getElementById('save-btn');
+
+  if (existing) {
+    zone.classList.add('has-photo');
+    zone.innerHTML = `<img id="photo-preview" src="${existing}" alt="Today's photo">`;
+    btn.disabled = false;
+    btn.textContent = '✓ Entry Saved for Today';
+    btn.style.background = '#22C55E';
+    pendingPhotoData = existing;
+  } else {
+    zone.classList.remove('has-photo');
+    zone.innerHTML = `<div class="uz-icon">📸</div><h3>Upload Today's Photo</h3><p>Tap to choose from camera roll</p>`;
+    btn.disabled = true;
+    btn.textContent = 'Save Today\'s Entry ✓';
+    btn.style.background = '';
+    pendingPhotoData = null;
+  }
+}
+
+function triggerUpload() {
+  document.getElementById('hidden-file').click();
+}
+
+function handleFileChange(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    pendingPhotoData = ev.target.result;
+    const zone = document.getElementById('upload-zone');
+    zone.classList.add('has-photo');
+    zone.innerHTML = `<img id="photo-preview" src="${pendingPhotoData}" alt="Today's photo">`;
+    const btn = document.getElementById('save-btn');
+    btn.disabled = false;
+    btn.style.background = '';
+  };
+  reader.readAsDataURL(file);
+  e.target.value = '';
+}
+
+function savePhoto() {
+  if (!pendingPhotoData) return;
+  const todayKey = new Date().toDateString();
+  const alreadyHad = !!state.photos[todayKey];
+  state.photos[todayKey] = pendingPhotoData;
+
+  // Update streak
+  recalcStreak();
+  save();
+
+  const btn = document.getElementById('save-btn');
+  btn.textContent = '✓ Entry Saved for Today';
+  btn.style.background = '#22C55E';
+
+  if (!alreadyHad) {
+    showToast('🔥 Day logged! Streak: ' + state.streak);
+    launchConfetti();
+  } else {
+    showToast('✓ Photo updated!');
+  }
+  updateDashboard();
+}
+
+function recalcStreak() {
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    if (state.photos[d.toDateString()]) streak++;
+    else break;
+  }
+  state.streak = streak;
+}
+
+// ── PROGRESS TAB ─────────────────────────────────────────────────
+function renderProgressTab() {
+  const elapsed = getDaysElapsed();
+  const total = getTotalDays();
+  const photoCount = Object.keys(state.photos).length;
+  const pct = Math.min(Math.round((elapsed / total) * 100), 100);
+
+  document.getElementById('ps-streak').textContent = state.streak;
+  document.getElementById('ps-photos').textContent = photoCount;
+  document.getElementById('ps-days').textContent = elapsed;
+  document.getElementById('ps-pct').textContent = pct + '%';
+
+  // Before/after
+  const photoKeys = Object.keys(state.photos).sort((a,b) => new Date(a)-new Date(b));
+  const baB = document.getElementById('ba-before');
+  const baA = document.getElementById('ba-after');
+  if (photoKeys.length > 0) {
+    baB.innerHTML = `<img src="${state.photos[photoKeys[0]]}"><div class="ba-tag">Day 1</div>`;
+    const latestKey = photoKeys[photoKeys.length - 1];
+    const latestDay = Math.floor((new Date(latestKey) - new Date(state.startDate)) / 86400000) + 1;
+    baA.innerHTML = `<img src="${state.photos[latestKey]}"><div class="ba-tag">Day ${latestDay}</div>`;
+  } else {
+    baB.innerHTML = `<div class="placeholder">🌱</div><div class="ba-tag">Day 1</div>`;
+    baA.innerHTML = `<div class="placeholder">⭐</div><div class="ba-tag">Latest</div>`;
+  }
+
+  // Timeline
+  buildTimeline();
+}
+
+function buildTimeline() {
+  const grid = document.getElementById('timeline-grid');
+  const total = getTotalDays();
+  const show = Math.min(total, 15);
+  grid.innerHTML = '';
+  for (let i = 1; i <= show; i++) {
+    const d = new Date(state.startDate || new Date());
+    d.setDate(d.getDate() + i - 1);
+    const key = d.toDateString();
+    const photo = state.photos[key];
+    grid.innerHTML += `
+      <div class="tl-item">
+        <div class="tl-photo">
+          ${photo ? `<img src="${photo}"><div class="tl-done"><span style="color:white;font-size:10px">✓</span></div>` : '<span class="empty">📷</span>'}
+        </div>
+        <div class="tl-day">D${i}</div>
+      </div>`;
+  }
+}
+
+// ── PROFILE TAB ──────────────────────────────────────────────────
+function renderProfileTab() {
+  const elapsed = getDaysElapsed();
+  const total = getTotalDays();
+  const photoCount = Object.keys(state.photos).length;
+  const startFmt = state.startDate ?
+    new Date(state.startDate).toLocaleDateString('en-IN', {day:'numeric', month:'short'}) : '—';
+
+  document.getElementById('pf-days').textContent = elapsed;
+  document.getElementById('pf-streak').textContent = state.streak;
+  document.getElementById('pf-photos').textContent = photoCount;
+  document.getElementById('pf-goal').textContent = state.goal || '—';
+  document.getElementById('pf-start').textContent = startFmt;
+  document.getElementById('pf-duration').textContent = (state.duration || 30) + ' days';
+  document.getElementById('pf-level').textContent = state.level || '—';
+
+  document.getElementById('profile-goal-text').textContent =
+    `${state.goal || 'Glow-Up'} · ${state.duration || 30}-Day Challenge`;
+
+  const badges = ['🌱 Just Started','⚡ Building Up','🔥 On Fire','💫 Unstoppable','👑 Legend'];
+  const bi = Math.min(Math.floor(state.streak / 5), badges.length - 1);
+  document.getElementById('profile-badge').textContent = badges[bi];
+}
+
+// ── UTILS ─────────────────────────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function launchConfetti() {
+  const colors = ['#F97316','#FBBF24','#34D399','#60A5FA','#F472B6'];
+  for (let i = 0; i < 18; i++) {
+    const dot = document.createElement('div');
+    dot.className = 'confetti-dot';
+    dot.style.cssText = `
+      left:${20 + Math.random()*60}%;
+      top:${30 + Math.random()*30}%;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      animation-delay:${Math.random()*0.4}s;
+      width:${6+Math.random()*6}px;
+      height:${6+Math.random()*6}px;
+    `;
+    document.body.appendChild(dot);
+    setTimeout(() => dot.remove(), 1200);
+  }
+}
+
+function resetApp() {
+  if (!confirm('Reset your challenge? All data will be lost.')) return;
+  localStorage.removeItem('gt_state');
+  location.reload();
+}
+
+// ── INIT ──────────────────────────────────────────────────────────
+load();
+
+if (state.startDate) {
+  // Already started — go straight to main
+  document.getElementById('screen-welcome').classList.remove('active');
+  document.getElementById('screen-welcome').classList.add('hidden');
+  document.getElementById('screen-main').classList.remove('hidden');
+  document.getElementById('screen-main').classList.add('active');
+  updateDashboard();
+} else {
+  // Fresh start
+  document.getElementById('screen-welcome').classList.add('active');
+}
+</script>
+</body>
+</html>
